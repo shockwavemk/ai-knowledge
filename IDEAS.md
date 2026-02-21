@@ -71,3 +71,51 @@ Notes from conversation
 - User prefers simplicity, sync only via git + Docker Postgres on Pi.
 - Pi is good as DB host; embedding on Pi depends on model + Pi model. Mac-as-embedder is a recommended option for speed.
 
+
+Pi 4 (4 GB) — recommended strategy & tuning
+
+Kurz: Raspberry Pi 4 (4 GB) ist gut als zentraler DB‑Host + RAG‑Service. Embeddings auf dem Pi sind möglich mit kleinen Modellen, aber für schnellere Indexierung ist das Mac‑as‑embedder Pattern empfohlen.
+
+Hardware & Setup
+- Nutze eine externe SSD für Postgres-Daten (vermeidet SD‑Karten Probleme).
+- Verwende Docker Compose auf dem Pi: postgres + pgvector + optional RAG service container.
+
+Postgres tuning (empfohlen für Pi4/4GB)
+- shared_buffers = 256MB
+- work_mem = 8MB
+- maintenance_work_mem = 128MB
+- effective_cache_size = 1.5GB
+- max_connections = 20
+- wal_buffers = 8MB
+- synchronous_commit = off (optional, für schnellere Writes)
+
+Vector index & sizing
+- Verwende vector dim = 384 (für MiniLM) oder passe an dein Embedder-Modell.
+- IVFFLAT index: lists = max(100, num_vectors/1000). Für kleine Datensets reichen ~100 Lists.
+- Nach Bulk‑Load Index bauen und ANALYZE laufen lassen.
+
+Embedding-Strategien (konkret für Pi4)
+- Lokal auf Pi (offline, privacy):
+  - Modell: sentence-transformers/all-MiniLM-L6-v2 (384d)
+  - Optimierungen: ONNX export + quantization (8-bit) oder use small CPU-optimized runtime
+  - Erwartete Performance: einige 100ms bis ~1s pro Embedding je nach Optimierung
+- Mac-as-embedder (empfohlen initial):
+  - Mac macht heavy lifting für embeddings und ruft Pi API /upsert oder schreibt direkt in DB
+  - Pi bleibt DB + search API, deutlich schnellere indexing
+- Remote embeddings (OpenAI): schnell, einfache Ops, kostenpflichtig
+
+Operational pattern (empfohlen)
+- Pi als canonical indexer + DB host. Deploy a cron / webhook that pulls the repo and triggers /sync.
+- For fast indexing: have Mac compute embeddings and POST them to Pi's /upsert endpoint.
+- Always use idempotent upserts keyed by (path, chunk_index); deletions should remove rows for missing files.
+
+Monitoring & Backups
+- Monitor DB size and index state; schedule nightly pg_dump to external disk.
+- Rebuild ANN index when many vectors are added/removed (bulk operations).
+
+Next actions I can take now
+- Generate infra/docker-compose.yml + infra/init-db.sql tuned for Pi4
+- Create service/ FastAPI skeleton with /sync, /query, and /upsert endpoints
+- Create scripts/chunk_and_embed.py that can run locally on Mac or on Pi (configurable)
+- Provide quick runbook: deploy steps, cron example, SSH + firewall notes
+
