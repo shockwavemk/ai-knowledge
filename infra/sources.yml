@@ -25,3 +25,10 @@
   type: markdown
   include:
     - "**/*"
+
+- id: cooking-plans
+  path: /home/familie/git/cooking-plans
+  type: recipes
+  include:
+    - "rezepte/**"
+    - "standardized/**"
