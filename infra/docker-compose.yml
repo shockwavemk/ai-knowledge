@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: aiuser
+      POSTGRES_PASSWORD: ai_pass
+      POSTGRES_DB: ai_knowledge
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiuser"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rag-service:
+    build: ../service
+    env_file:
+      - ../service/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    volumes:
+      - ../memory:/app/memory:ro
+
+volumes:
+  db_data:
