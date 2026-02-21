@@ -1,0 +1,27 @@
+# Sources configuration for RAG indexer
+# Add additional sources here. Each source must have an id, path, type and include globs.
+
+- id: ai-knowledge
+  path: /home/familie/git/ai-knowledge
+  type: markdown
+  include:
+    - "memory/**"
+    - "templates/**"
+
+- id: recipes
+  path: /home/familie/git/recipes
+  type: recipes
+  include:
+    - "recipes/**"
+
+- id: dotfiles
+  path: /home/familie/git/dotfiles
+  type: markdown
+  include:
+    - "**/*"
+
+- id: arvato
+  path: /home/familie/git/work-orga
+  type: markdown
+  include:
+    - "**/*"
