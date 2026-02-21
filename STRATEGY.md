@@ -149,20 +149,24 @@ Phase 1 — ingestion & file conventions (IMPLEMENT FIRST)
 - Implement scripts/image_parse.py (OCR + LLM prompt skeleton + preview)
 
 Phase 2 — indexing pipeline & APIs
+
 - Implement index_jobs worker, /enqueue, /upsert endpoints
 - Enhance chunk_and_embed to support per-source parsing and metadata extraction
 - Add files table and incremental indexing by sha1
 
 Phase 3 — Sync + external integrations
+
 - GitHub Issues sync: issues_map, /sync_github and webhook handler
 - Google Calendar integration: calendar_map and per-person token handling + /sync_calendar
 
 Phase 4 — prioritization, planner & UI
+
 - Implement scoring engine and /tasks/for_person endpoint
 - Implement /plan/week planner using recipe metadata + embeddings
 - Small admin UI to review queued tasks, pending image parses, and sync actions
 
 Phase 5 — enhancements
+
 - Mac high‑quality embedder worker pattern
 - ONNX/quantization on Pi for better local embeddings
 - Shopping list generation and integration with shopping apps
@@ -186,7 +190,6 @@ Open questions / decisions needed
 - Embedding strategy: local-only (privacy) vs Mac fast + Pi DB (hybrid). Recommendation: start hybrid: Pi baseline, Mac high-quality later.
 - Calendar auth: per-person OAuth vs service account. Recommendation: per-person OAuth unless you manage a Google Workspace domain.
 - Issue sync conflict resolution policy: default last-write-wins with manual PR for ambiguous edits.
-
 
 
 
